@@ -13,7 +13,7 @@ const PeopleGroup = ({title, obj}) => {
         <div className="peopleListItem" key={p.username}>
             
             <img src={p.imagePath} alt={`Picture of ${p.name}`} />
-            <PeopleModal {...p} name={p.name}/>
+            <PeopleModal person={p} />
         </div>
         )}
         </div>

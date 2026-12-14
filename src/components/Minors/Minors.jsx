@@ -1,73 +1,36 @@
-import { useState } from "react";
-import useApiData from "../../utils/useApiData.js";
+import { useState } from 'react';
 import { Accordion } from '@mantine/core';
-// import classes from './Minors.module.css';
-import { Modal, Box, Typography, Button } from '@mui/material';
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material';
+import useApiData from '../../utils/useApiData.js';
 
 export default function Minors() {
+  const { data, error } = useApiData('minors/');
+  const [selected, setSelected] = useState(null);
+  const close = () => setSelected(null);
 
-    const { data: minorsObj, error } = useApiData("minors/");
-    const [openItem, setOpenItem] = useState(null); 
+  if (error) return <p role="alert">Minors are temporarily unavailable.</p>;
+  if (!data) return <p role="status">Loading minors…</p>;
 
-    const handleOpen = (itemName) => setOpenItem(itemName); 
-    const handleClose = () => setOpenItem(null); 
-
-    const style = {
-        position: 'absolute',
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-        width: 400,
-        bgcolor: 'background.paper',
-        border: '2px solid #000',
-        boxShadow: 24,
-        p: 4,
-    };
-
-    if (error) return <p role="alert">Minors are temporarily unavailable.</p>;
-    if (!minorsObj) return <p role="status">Loading minors…</p>;
-
-    // Map over minors and create Accordion items
-    const minorsItems = minorsObj.UgMinors.map((item) => (
-        <Accordion.Item key={item.name} value={item.title}>
-            <Accordion.Control>{item.title}</Accordion.Control>
+  return (
+    <div className="full-screen-width">
+      <Accordion maw={1000}>
+        {data.UgMinors.map((minor) => (
+          <Accordion.Item key={minor.name} value={minor.name}>
+            <Accordion.Control>{minor.title}</Accordion.Control>
             <Accordion.Panel>
-                <p>{item.description}</p>
-                <div>
-                    <Button onClick={() => handleOpen(item.name)}>See Courses</Button>
-                    <Modal
-                        open={openItem === item.name} 
-                        onClose={handleClose}
-                        aria-labelledby="modal-modal-title"
-                        aria-describedby="modal-modal-description"
-                    >
-                        <Box sx={style}>
-                            <Typography variant="h1" component="h1">
-                                Courses
-                            </Typography>
-                            <Typography variant="body1" component="h2">
-                                {item.courses && (
-                                    <ul>
-                                        {item.courses.map((course, index) => (
-                                            <li key={index}>{course}</li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </Typography>
-                        </Box>
-                    </Modal>
-                </div>
+              <p>{minor.description}</p>
+              <Button onClick={() => setSelected(minor)}>See Courses</Button>
             </Accordion.Panel>
-        </Accordion.Item>
-    ));
-
-    return (
-        <>
-            <div className="full-screen-width">
-                <Accordion maw={1000} defaultValue="Minor">
-                    {minorsItems}
-                </Accordion>
-            </div>
-        </>
-    );
+          </Accordion.Item>
+        ))}
+      </Accordion>
+      <Dialog open={Boolean(selected)} onClose={close} aria-labelledby="minor-courses-title">
+        <DialogTitle id="minor-courses-title">{selected?.title} courses</DialogTitle>
+        <DialogContent>
+          <ul>{selected?.courses?.map((course) => <li key={course}>{course}</li>)}</ul>
+        </DialogContent>
+        <DialogActions><Button onClick={close}>Close</Button></DialogActions>
+      </Dialog>
+    </div>
+  );
 }
