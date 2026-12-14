@@ -1,32 +1,12 @@
-import { useState, useEffect } from "react";
-import getData from "../../utils/getData.js";
+import useApiData from "../../utils/useApiData.js";
 import { Accordion } from '@mantine/core';
 import classes from './Degrees.module.css'
 
 export default function Degrees() {
-  const [degreesObj, setDegreesObj] = useState();
-  const [loaded, setLoaded] = useState(false);
+  const { data: degreesObj, error } = useApiData("degrees/");
+    if (error) return <p role="alert">Programs are temporarily unavailable.</p>;
+    if (!degreesObj) return <p role="status">Loading degrees…</p>;
 
-  useEffect(() => {
-    getData("degrees/").then((json) => {
-      setDegreesObj(json);      
-      setLoaded(true);
-    
-    });
-    
-  }, []);
-
- 
-  // data takes time to load sometimes, this will show to enterain user
-  if (!loaded)
-    return (
-      <>
-        <div className="full-screen-width">LOADING...</div>.
-      </>
-    );
-
-   
-    
     // object to go inside Mantine accordion
     const undergradDegItems = degreesObj.undergraduate.map((item) => (
       <Accordion.Item key={item.degreeName} value={item.title}>

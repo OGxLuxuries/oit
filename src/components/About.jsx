@@ -1,3 +1,5 @@
+import PropTypes from 'prop-types';
+
 function About({data}) {
     return ( 
         <>
@@ -13,5 +15,14 @@ function About({data}) {
         </>
      );
 }
+
+About.propTypes = {
+    data: PropTypes.shape({
+        title: PropTypes.string,
+        description: PropTypes.string,
+        quote: PropTypes.string,
+        quoteAuthor: PropTypes.string,
+    }).isRequired,
+};
 
 export default About;

@@ -1,13 +1,12 @@
-import { useState, useEffect } from "react";
-import getData from "../../utils/getData.js";
+import { useState } from "react";
+import useApiData from "../../utils/useApiData.js";
 import { Accordion } from '@mantine/core';
 // import classes from './Minors.module.css';
 import { Modal, Box, Typography, Button } from '@mui/material';
 
 export default function Minors() {
 
-    const [minorsObj, setMinorsObj] = useState([]);
-    const [loaded, setLoaded] = useState(false);
+    const { data: minorsObj, error } = useApiData("minors/");
     const [openItem, setOpenItem] = useState(null); 
 
     const handleOpen = (itemName) => setOpenItem(itemName); 
@@ -25,20 +24,8 @@ export default function Minors() {
         p: 4,
     };
 
-    useEffect(() => {
-        getData("minors/").then((json) => {
-            setMinorsObj(json);      
-            setLoaded(true);
-        });
-    }, []);
-
-    // Display loading message while data is fetched
-    if (!loaded)
-        return (
-            <>
-                <div className="full-screen-width">LOADING...</div>
-            </>
-        );
+    if (error) return <p role="alert">Minors are temporarily unavailable.</p>;
+    if (!minorsObj) return <p role="status">Loading minors…</p>;
 
     // Map over minors and create Accordion items
     const minorsItems = minorsObj.UgMinors.map((item) => (

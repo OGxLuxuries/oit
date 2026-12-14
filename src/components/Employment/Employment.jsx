@@ -1,182 +1,81 @@
-import * as React from 'react';
-import Paper from '@mui/material/Paper';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TablePagination from '@mui/material/TablePagination';
-import TableRow from '@mui/material/TableRow';
-import { useState, useEffect } from 'react';
-import getData from '../../utils/getData';
+import { useState } from 'react';
+import {
+  Paper, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow,
+} from '@mui/material';
+import useApiData from '../../utils/useApiData.js';
 
-const columns = [
-    {
-        id: 'term',
-        label: 'Year',
-        minWidth: 170,
-        align: 'right',
-        format: (value) => value.substring(0, 4),
-      },
-  { id: 'employer', label: 'Employer', minWidth: 170 },
-  { id: 'degree', label: 'Degree', minWidth: 100 },
-  {
-    id: 'city',
-    label: 'City',
-    minWidth: 170,
-  },
-  
+const coOpColumns = [
+  { key: 'term', label: 'Year', format: (value) => String(value ?? '').slice(0, 4) },
+  { key: 'employer', label: 'Employer' },
+  { key: 'degree', label: 'Degree' },
+  { key: 'city', label: 'City' },
+];
+const employmentColumns = [
+  ...coOpColumns.slice(1),
+  { key: 'title', label: 'Title' },
+  { key: 'startDate', label: 'Start Date' },
 ];
 
-const columns2 = [
- 
-{ id: 'employer', label: 'Employer', minWidth: 170 },
-{ id: 'degree', label: 'Degree', minWidth: 100 },
-{
-  id: 'city',
-  label: 'City',
-  minWidth: 170,
-},
-{id: "title", label: "Title"},
-{id: "startDate", label: "Start Date"}
-
-];
-
-
-
-export default function StickyHeadTable() {
+function OutcomesTable({ title, rows, columns }) {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-
-  const handleChangePage = (event, newPage) => {
-    setPage(newPage);
-  };
-
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(+event.target.value);
-    setPage(0);
-  };
-
-  const [tableObj, setTableObj] = useState([]);
-  const [table2Obj, setTable2Obj] = useState([]);
-  const [loaded, setLoaded] = useState(false);
-
-useEffect(() => {
-    getData("employment/").then((json) => {
-        setTableObj(json.coopTable.coopInformation);
-        setTable2Obj(json.employmentTable.professionalEmploymentInformation);      
-        setLoaded(true);
-    });
-}, []);
-
-
-// Display loading message while data is fetched
-if (!loaded)
-    return (
-        <>
-            <div className="full-screen-width">LOADING...</div>
-        </>
-    );
-
   return (
-    <>
-    <div className="full-screen-width">
-      
-      <Paper sx={{ width: '50%', overflow: 'hidden' }}>
+    <Paper sx={{ flex: '1 1 24rem', minWidth: 0 }}>
+      <h2>{title}</h2>
       <TableContainer sx={{ maxHeight: 440 }}>
-        <Table stickyHeader aria-label="sticky table">
+        <Table stickyHeader aria-label={title}>
           <TableHead>
             <TableRow>
-              {columns.map((column) => (
-                <TableCell
-                  key={column.id}
-                  align={column.align}
-                  style={{ maxWidth: column.minWidth }}
-                >
-                  {column.label}
-                </TableCell>
-              ))}
+              {columns.map(({ key, label }) => <TableCell key={key}>{label}</TableCell>)}
             </TableRow>
           </TableHead>
           <TableBody>
-  {tableObj
-    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-    .map((row, rowIndex) => (
-      <TableRow hover role="checkbox" tabIndex={-1} key={rowIndex}>
-        {columns.map((column) => {
-          const value = row[column.id];
-          return (
-            <TableCell key={column.id} align={column.align}>
-              {column.format ? column.format(value) : value} 
-            </TableCell>
-          );
-        })}
-      </TableRow>
-    ))}
-</TableBody>
+            {rows.slice(page * rowsPerPage, (page + 1) * rowsPerPage).map((row, index) => (
+              <TableRow hover key={page * rowsPerPage + index}>
+                {columns.map(({ key, format }) => (
+                  <TableCell key={key}>{format ? format(row[key]) : row[key]}</TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
         </Table>
       </TableContainer>
       <TablePagination
         rowsPerPageOptions={[10, 25, 100]}
         component="div"
-        count={tableObj.length}
+        count={rows.length}
         rowsPerPage={rowsPerPage}
         page={page}
-        onPageChange={handleChangePage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
+        onPageChange={(_, next) => setPage(next)}
+        onRowsPerPageChange={(event) => {
+          setRowsPerPage(Number(event.target.value));
+          setPage(0);
+        }}
       />
     </Paper>
-    
+  );
+}
 
-<Paper sx={{ width: '50%', overflow: 'hidden' }}>
-<TableContainer sx={{ maxHeight: 440 }}>
-  <Table stickyHeader aria-label="sticky table">
-    <TableHead>
-      <TableRow>
-        {columns2.map((column) => (
-          <TableCell
-            key={column.id}
-            align={column.align}
-            style={{ minWidth: column.minWidth }}
-          >
-            {column.label}
-          </TableCell>
-        ))}
-      </TableRow>
-    </TableHead>
-    <TableBody>
-{table2Obj
-.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-.map((row, rowIndex) => (
-<TableRow hover role="checkbox" tabIndex={-1} key={rowIndex}>
-  {columns2.map((column) => {
-    const value = row[column.id]; 
-    return (
-      <TableCell key={column.id} align={column.align}>
-        {column.format ? column.format(value) : value} 
-      </TableCell>
-    );
-  })}
-</TableRow>
-))}
-</TableBody>
-  </Table>
-</TableContainer>
-<TablePagination
-  rowsPerPageOptions={[10, 25, 100]}
-  component="div"
-  count={table2Obj.length}
-  rowsPerPage={rowsPerPage}
-  page={page}
-  onPageChange={handleChangePage}
-  onRowsPerPageChange={handleChangeRowsPerPage}
-/>
-</Paper>
+import PropTypes from 'prop-types';
+OutcomesTable.propTypes = {
+  title: PropTypes.string.isRequired,
+  rows: PropTypes.arrayOf(PropTypes.object).isRequired,
+  columns: PropTypes.arrayOf(PropTypes.shape({
+    key: PropTypes.string.isRequired,
+    label: PropTypes.string.isRequired,
+    format: PropTypes.func,
+  })).isRequired,
+};
 
-      </div>
-  
+export default function Employment() {
+  const { data, error } = useApiData('employment/');
+  if (error) return <p role="alert">Employment outcomes are temporarily unavailable.</p>;
+  if (!data) return <p role="status">Loading employment outcomes…</p>;
 
-       
-</>
+  return (
+    <div className="full-screen-width" style={{ flexWrap: 'wrap', gap: '1rem' }}>
+      <OutcomesTable title="Co-op outcomes" rows={data.coopTable?.coopInformation ?? []} columns={coOpColumns} />
+      <OutcomesTable title="Professional employment" rows={data.employmentTable?.professionalEmploymentInformation ?? []} columns={employmentColumns} />
+    </div>
   );
 }

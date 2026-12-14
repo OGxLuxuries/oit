@@ -1,23 +1,14 @@
-# Oliver Institute of Technology SPA
-Click above title to view site.
-## Framework
-- vite
+# Oliver Institute of Technology (React)
 
-## Libraries
- - React
+ISTE 340 Project 2 is a Vite and React single-page frontend for the public RIT iSchool API. Use the navigation to explore degree and minor accordions, faculty and staff tabs, and separately paginated co-op and employment tables.
 
-## React UI/External Components
-| Name           | Link                                    | Components |
-|----------------|-----------------------------------------|-------------|
-| MUI            | [source](https://mui.com/)             | Team Modals |
-| Semantic       | [source](https://react.semantic-ui.com/)| Team Tabs |
-| React Router   | [source](https://reactrouter.com/6.28.0/start/examples) | Integrated within TopNav |
-| Mantine  | [source](https://ui.mantine.dev/#main) | TopNav  |
-| Tabler Icons  | [source](https://www.npmjs.com/package/@tabler/icons-react) | |
+[Open the GitHub Pages demo](https://ogxluxuries.github.io/oit/).
 
-## Extras
+Run locally with:
 
-Logo - add link to just logo here
+```sh
+npm ci
+npm run dev
+```
 
-Google Font: Outfit
-
+Use `npm run lint` and `npm run build` to check the source and production bundle. GitHub Actions publishes the Vite build. Hash routes support bookmarks and reloads on GitHub Pages, and the live directory and program data are loaded via the RIT CORS proxy.

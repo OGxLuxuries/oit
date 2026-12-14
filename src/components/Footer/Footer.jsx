@@ -1,4 +1,3 @@
-import React from 'react';
 import './Footer.css'; 
 
 const Footer = () => {
@@ -7,7 +6,7 @@ const Footer = () => {
       <div className="footer-content">
         <div className="logo-container">
           
-          <img src="/images/logo.png" alt="Logo" className="footer-logo" />
+          <img src={import.meta.env.BASE_URL + 'images/logo.png'} alt="Logo" className="footer-logo" />
         </div>
         <div className="footer-text">
           <p>&copy; 2024 OIT. All Rights Reserved.</p>

@@ -1,102 +1,51 @@
-import { IconChevronDown } from "@tabler/icons-react";
-import { Burger, Center, Container, Group, Menu } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
-import { Link } from "react-router-dom";
+import { Burger, Container, Drawer, Group, Menu, Stack } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { Link } from 'react-router-dom';
+import classes from './Header.module.css';
 
-import classes from "./Header.module.css";
-
-// these links are my topnav pages, the objects within an object are my dropdowns
-const links = [
-  {
-    link: "#1",
-    label: "Degrees",
-    links: [
-      { link: "/degrees", label: "See Degrees" },
-      { link: "/minors", label: "See Minors" },
-    ],
-  },
-  { link: "#employment", label: "Employment", links: [
-    {link: "/employment", label: "See Outcomes"},
-    {link: "/cs", label: "See Map"},
-    
-  ]},
-  { link: "/team", label: "Our Team" },
-  {
-    link: "#3",
-    label: "More",
-    links: [
-      { link: "/cs", label: "Research" },
-      { link: "/cs", label: "Resources" },
-      { link: "/cs", label: "News" },
-    ],
-  },
-  { link: "/cs", label: "Enroll" },
-  
-  
-  
+const sections = [
+  { label: 'Degrees', links: [{ to: '/degrees', label: 'See Degrees' }, { to: '/minors', label: 'See Minors' }] },
+  { label: 'Employment', links: [{ to: '/employment', label: 'See Outcomes' }] },
+  { label: 'Our Team', to: '/team' },
+  { label: 'More', links: ['Research', 'Resources', 'News'].map((label) => ({ label, to: '/cs' })) },
+  { label: 'Enroll', to: '/cs' },
 ];
 
 export default function Header() {
-  const [opened, { toggle }] = useDisclosure(false);
-
-  const items = links.map((link) => {
-    const menuItems = link.links?.map((item) => (
-      <Menu.Item key={item.link}>
-        <Link to={item.link}>{item.label}</Link>
-      </Menu.Item>
-    ));
-
-    if (menuItems) {
-      return (
-        <Menu
-          key={link.label}
-          trigger="hover"
-          transitionProps={{ exitDuration: 0 }}
-          withinPortal={false}
-        >
-          <Menu.Target>
-            <Link to={link.link} className={classes.link}>
-              <Center>
-                <span className={classes.linkLabel}>{link.label}</span>
-                <IconChevronDown size={14} stroke={1.5} />
-              </Center>
-            </Link>
-          </Menu.Target>
-          <Menu.Dropdown>{menuItems}</Menu.Dropdown>
-        </Menu>
-      );
-    }
-
-    return (
-      
-        <Link to={link.link} className={classes.link} key={link.label}>
-          {link.label}
-        </Link>
-     
-    );
-  });
+  const [opened, { toggle, close }] = useDisclosure(false);
 
   return (
-    <div className={classes.moveToFront}>
-      <header className={classes.header}>
+    <header className={classes.moveToFront}>
+      <div className={classes.header}>
         <Container size="xl">
           <div className={classes.inner}>
-            <Link to="/" className={classes.oitFlex}>
-              <img src="/images/logo.png" alt="oit-logo" width={50} />
+            <Link to="/" className={classes.oitFlex} aria-label="OIT home">
+              <img src={import.meta.env.BASE_URL + 'images/logo.png'} alt="" width={50} />
               <h1>OIT</h1>
             </Link>
-            <Group gap={5} visibleFrom="sm">
-              {items}
+            <Group gap={5} visibleFrom="sm" component="nav" aria-label="Main navigation">
+              {sections.map(({ label, to, links }) => links ? (
+                <Menu key={label} withinPortal={false}>
+                  <Menu.Target><button type="button" className={classes.link}>{label}</button></Menu.Target>
+                  <Menu.Dropdown>
+                    {links.map((item) => <Menu.Item key={item.label} component={Link} to={item.to}>{item.label}</Menu.Item>)}
+                  </Menu.Dropdown>
+                </Menu>
+              ) : (
+                <Link key={label} to={to} className={classes.link}>{label}</Link>
+              ))}
             </Group>
-            <Burger
-              opened={opened}
-              onClick={toggle}
-              size="sm"
-              hiddenFrom="sm"
-            />
+            <Burger opened={opened} onClick={toggle} size="sm" hiddenFrom="sm" aria-label="Toggle navigation" />
           </div>
         </Container>
-      </header>
-    </div>
+      </div>
+      <Drawer opened={opened} onClose={close} title="Navigation" size="xs">
+        <Stack component="nav" aria-label="Mobile navigation">
+          {sections.flatMap((section) => section.links ?? [section]).map(({ label, to }) => (
+            <Link key={label} to={to} className={classes.link} onClick={close}>{label}</Link>
+          ))}
+        </Stack>
+      </Drawer>
+    </header>
   );
 }
